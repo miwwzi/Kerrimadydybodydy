@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Бенгальский кот — Тамагочи</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: linear-gradient(160deg, #1a1a2e, #16213e, #0f3460);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #fff;
+    padding: 16px;
+  }
+  .game {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 24px;
+    padding: 24px;
+    width: 100%;
+    max-width: 420px;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+    text-align: center;
+  }
+  h1 { font-size: 1.3rem; margin-bottom: 4px; letter-spacing: 1px; }
+  .subtitle { font-size: 0.8rem; opacity: 0.6; margin-bottom: 16px; }
+
+  /* ---- КОТ ---- */
+  .cat-stage {
+    position: relative;
+    height: 220px;
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    margin-bottom: 8px;
+  }
+  .cat {
+    position: relative;
+    width: 160px;
+    height: 180px;
+    cursor: pointer;
+    transition: transform 0.15s;
+    animation: breathe 3s ease-in-out infinite;
+  }
+  .cat:active { transform: scale(0.97); }
+  @keyframes breathe {
+    0%,100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-4px) scale(1.01); }
+  }
+
+  /* тело */
+  .body {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 120px;
+    height: 100px;
+    background: linear-gradient(180deg, #e8b86d 0%, #d99a4e 60%, #c4823a 100%);
+    border-radius: 55% 55% 45% 45% / 60% 60% 40% 40%;
+    box-shadow: inset -8px -10px 20px rgba(0,0,0,0.25), inset 6px 6px 14px rgba(255,255,255,0.25);
+  }
+  /* пятна бенгала */
+  .body::before, .body::after {
+    content: '';
+    position: absolute;
+    border-radius: 50%;
+    background: #5a3a1a;
+    opacity: 0.55;
+  }
+  .body::before { width: 22px; height: 16px; top: 22px; left: 18px; transform: rotate(-20deg); border-radius: 50% 50% 40% 40%; }
+  .body::after  { width: 18px; height: 14px; top: 40px; right: 20px; transform: rotate(25deg); }
+
+  /* голова */
+  .head {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 110px;
+    height: 95px;
+    background: radial-gradient(circle at 35% 30%, #f2c67d, #d99a4e 70%, #c4823a);
+    border-radius: 50% 50% 45% 45% / 55% 55% 45% 45%;
+    box-shadow: inset -5px -8px 16px rgba(0,0,0,0.2), inset 4px 4px 10px rgba(255,255,255,0.3);
+    z-index: 2;
+  }
+  /* ушки */
+  .ear {
+    position: absolute;
+    top: -14px;
+    width: 38px;
+    height: 42px;
+    background: #d99a4e;
+    border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+    box-shadow: inset -3px -4px 8px rgba(0,0,0,0.2);
+  }
+  .ear.left  { left: 6px;  transform: rotate(-18deg); }
+  .ear.right { right: 6px; transform: rotate(18deg); }
+  .ear::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 50%;
+    transform: translateX(-50%);
+    width: 20px; height: 24px;
+    background: #f7d9b0;
+    border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  }
+  /* пятна на голове */
+  .head::before {
+    content: '';
+    position: absolute;
+    top: 18px; left: 16px;
+    width: 20px; height: 12px;
+    background: #5a3a1a;
+    opacity: 0.5;
+    border-radius: 50%;
+    transform: rotate(-25deg);
+  }
+  .head::after {
+    content: '';
+    position: absolute;
+    top: 26px; right: 14px;
+    width: 16px; height: 10px;
+    background: #5a3a1a;
+    opacity: 0.5;
+    border-radius: 50%;
+    transform: rotate(20deg);
+  }
+  /* глаза */
+  .eye {
+    position: absolute;
+    top: 38px;
+    width: 20px;
+    height: 22px;
+    background: #fff;
+    border-radius: 50%;
+    overflow: hidden;
+    transition: height 0.1s;
+    z-index: 3;
+  }
+  .eye.left  { left: 24px; }
+  .eye.right { right: 24px; }
+  .eye::after {
+    content: '';
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 12px; height: 16px;
+    background: #4a7c2f;
+    border-radius: 50%;
+  }
+  .eye .pupil {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 5px; height: 14px;
+    background: #111;
+    border-radius: 50%;
+    z-index: 2;
+  }
+  .cat.sleeping .eye { height: 4px; border-radius: 4px; }
+  .cat.sleeping .eye::after,
+  .cat.sleeping .pupil { display: none; }
+
+  /* нос и рот */
+  .nose {
+    position: absolute;
+    top: 58px; left: 50%;
+    transform: translateX(-50%);
+    width: 14px; height: 10px;
+    background: #d97a7a;
+    border-radius: 50% 50% 60% 60%;
+    z-index: 3;
+  }
+  .mouth {
+    position: absolute;
+    top: 68px; left: 50%;
+    transform: translateX(-50%);
+    width: 30px; height: 14px;
+    border-bottom: 2px solid #8a5a2a;
+    border-radius: 0 0 50% 50%;
+    z-index: 3;
+  }
+  .cat.sleeping .mouth {
+    width: 12px;
+    border-radius: 50%;
+    border: 2px solid #8a5a2a;
+    border-top: none;
+  }
+  /* усы */
+  .whisker {
+    position: absolute;
+    top: 62px;
+    width: 30px; height: 1.5px;
+    background: rgba(255,255,255,0.8);
+    border-radius: 2px;
+    z-index: 3;
+  }
+  .whisker.l1 { left: -12px; transform: rotate(8deg); }
+  .whisker.l2 { left: -14px; top: 68px; transform: rotate(-4deg); }
+  .whisker.r1 { right: -12px; transform: rotate(-8deg); }
+  .whisker.r2 { right: -14px; top: 68px; transform: rotate(4deg); }
+
+  /* лапки */
+  .paw {
+    position: absolute;
+    bottom: -4px;
+    width: 34px; height: 22px;
+    background: #d99a4e;
+    border-radius: 50% 50% 40% 40%;
+    box-shadow: inset -2px -3px 6px rgba(0,0,0,0.2);
+  }
+  .paw.left  { left: 18px; }
+  .paw.right { right: 18px; }
+
+  /* хвост */
+  .tail {
+    position: absolute;
+    bottom: 8px;
+    right: -18px;
+    width: 50px; height: 16px;
+    background: linear-gradient(90deg, #d99a4e, #b06a2a);
+    border-radius: 20px;
+    transform-origin: left center;
+    animation: wag 1.6s ease-in-out infinite;
+    z-index: 1;
+  }
+  .tail::after {
+    content: '';
+    position: absolute;
+    right: 0; top: 0;
+    width: 16px; height: 16px;
+    background: #5a3a1a;
+    border-radius: 50%;
+  }
+  @keyframes wag {
+    0%,100% { transform: rotate(-12deg); }
+    50% { transform: rotate(14deg); }
+  }
+
+  /* --- пузырь речи --- */
+  .speech {
+    background: rgba(255,255,255,0.95);
+    color: #222;
+    border-radius: 16px;
+    padding: 10px 16px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    display: inline-block;
+    margin-bottom: 12px;
+    min-height: 40px;
+    line-height: 1.3;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.3);
+    transition: transform 0.2s;
+    max-width: 100%;
+  }
+  .speech.pop { animation: pop 0.35s ease; }
+  @keyframes pop {
+    0% { transform: scale(0.8); opacity: 0; }
+    60% { transform: scale(1.05); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  /* --- статы --- */
+  .stats { margin: 16px 0; display: flex; flex-direction: column; gap: 10px; }
+  .stat-row { display: flex; align-items: center; gap: 10px; font-size: 0.8rem; }
+  .stat-label { width: 90px; text-align: left; opacity: 0.85; }
+  .bar-bg {
+    flex: 1;
+    height: 14px;
+    background: rgba(255,255,255,0.12);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    width: 100%;
+    border-radius: 8px;
+    transition: width 0.4s ease, background 0.4s;
+  }
+  .bar-hunger { background: linear-gradient(90deg, #ff9a3c, #ffd23c); }
+  .bar-mood    { background: linear-gradient(90deg, #ff6b9d, #ff9ecb); }
+  .bar-energy  { background: linear-gradient(90deg, #4facfe, #00f2fe); }
+  .bar-clean   { background: linear-gradient(90deg, #43e97b, #a8ff78); }
+
+  /* --- кнопки --- */
+  .actions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  button {
+    padding: 12px;
+    border: none;
+    border-radius: 14px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    color: #fff;
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.18);
+    transition: transform 0.1s, background 0.2s;
+  }
+  button:hover { background: rgba(255,255,255,0.22); }
+  button:active { transform: scale(0.95); }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .age { margin-top: 14px; font-size: 0.75rem; opacity: 0.55; }
+</style>
+</head>
+<body>
+<div class="game">
+  <h1>🐆 Бенгальский кот</h1>
+  <div class="subtitle">Тамагочи — заботься о нём</div>
+
+  <div class="cat-stage">
+    <div class="cat" id="cat" onclick="pet()">
+      <div class="tail"></div>
+      <div class="body"></div>
+      <div class="head">
+        <div class="ear left"></div>
+        <div class="ear right"></div>
+        <div class="eye left"><div class="pupil"></div></div>
+        <div class="eye right"><div class="pupil"></div></div>
+        <div class="nose"></div>
+        <div class="mouth"></div>
+        <div class="whisker l1"></div>
+        <div class="whisker l2"></div>
+        <div class="whisker r1"></div>
+        <div class="whisker r2"></div>
+      </div>
+      <div class="paw left"></div>
+      <div class="paw right"></div>
+    </div>
+  </div>
+
+  <div class="speech" id="speech">Мяу! Привет, хозяин!</div>
+
+  <div class="stats">
+    <div class="stat-row">
+      <span class="stat-label">🍖 Голод</span>
+      <div class="bar-bg"><div class="bar-fill bar-hunger" id="hunger"></div></div>
+    </div>
+    <div class="stat-row">
+      <span class="stat-label">🎾 Настроение</span>
+      <div class="bar-bg"><div class="bar-fill bar-mood" id="mood"></div></div>
+    </div>
+    <div class="stat-row">
+      <span class="stat-label">⚡ Энергия</span>
+      <div class="bar-bg"><div class="bar-fill bar-energy" id="energy"></div></div>
+    </div>
+    <div class="stat-row">
+      <span class="stat-label">🧼 Чистота</span>
+      <div class="bar-bg"><div class="bar-fill bar-clean" id="clean"></div></div>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button onclick="feed()">🍖 Покормить</button>
+    <button onclick="play()">🎾 Поиграть</button>
+    <button onclick="sleep()">😴 Спать</button>
+    <button onclick="wash()">🧼 Помыть</button>
+  </div>
+
+  <div class="age" id="age">Возраст: 0 дней</div>
+</div>
+
+<script>
+const state = {
+  hunger: 100,   // 100 = сыт, 0 = голоден
+  mood: 100,
+  energy: 100,
+  clean: 100,
+  age: 0,        // тики (дни)
+  sleeping: false
+};
+
+const PHRASES = {
+  play:    ["Хочется движухи!", "Мяу! Давай бегать!", "Гоняй со мной мячик!", "Я в форме — побежали!"],
+  feed:    ["Ням-ням, вкусно!", "Ещё рыбы, пожалуйста!", "Муррр... спасибо!", "А добавка будет?"],
+  sleep:   ["Ммм, сплю...", "Тише, я дремлю...", "Zzz... мяу..."],
+  wash:    ["Мяу! Я чистый!", "Не люблю воду, но ладно...", "Блеск!"],
+  pet:     ["Муррр...", "Ещё погладь!", "Мяу-мяу!", "Хочется движухи!"],
+  hungry:  ["Хочется движухи... но сначала поесть!", "Я голоден, мяу!", "Дай еды, хозяин!"],
+  tired:   ["Я устал... дай поспать.", "Энергия на нуле, мяу..."],
+  dirty:   ["Я грязный, помой меня!", "Мяу, шерсть в пыли..."],
+  sad:     ["Мне скучно... хочется движухи!", "Поиграй со мной!", "Мяу... грустно."],
+  happy:   ["Муррр! Всё отлично!", "Я самый счастливый бенгал!", "Мяу! Люблю тебя!"],
+  sleepStart: ["Уснул... Zzz", "Засыпаю, мяу..."],
+  wake:    ["Проснулся! Хочется движухи!", "Мяу! Я выспался!"]
+};
+
+let speechTimer = null;
+function say(text) {
+  const el = document.getElementById('speech');
+  el.textContent = text;
+  el.classList.remove('pop');
+  void el.offsetWidth; // рестарт анимации
+  el.classList.add('pop');
+  clearTimeout(speechTimer);
+}
+
+function rand(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+function clamp(v) { return Math.max(0, Math.min(100, v)); }
+
+function updateUI() {
+  document.getElementById('hunger').style.width = state.hunger + '%';
+  document.getElementById('mood').style.width = state.mood + '%';
+  document.getElementById('energy').style.width = state.energy + '%';
+  document.getElementById('clean').style.width = state.clean + '%';
+  document.getElementById('age').textContent = 'Возраст: ' + Math.floor(state.age) + ' дн.';
+  document.getElementById('cat').classList.toggle('sleeping', state.sleeping);
+}
+
+function feed() {
+  if (state.sleeping) { say("Тише, я сплю..."); return; }
+  state.hunger = clamp(state.hunger + 30);
+  state.mood = clamp(state.mood + 5);
+  state.clean = clamp(state.clean - 5);
+  say(rand(PHRASES.feed));
+  updateUI();
+}
+
+function play() {
+  if (state.sleeping) { say("Я сплю, поиграем потом..."); return; }
+  if (state.energy < 15) { say("Слишком устал для игр, мяу..."); return; }
+  state.mood = clamp(state.mood + 25);
+  state.energy = clamp(state.energy - 20);
+  state.hunger = clamp(state.hunger - 15);
+  say(rand(PHRASES.play));
+  updateUI();
+}
+
+function sleep() {
+  if (state.sleeping) {
+    state.sleeping = false;
+    say(rand(PHRASES.wake));
+  } else {
+    state.sleeping = true;
+    state.energy = clamp(state.energy + 40);
+    say(rand(PHRASES.sleepStart));
+  }
+  updateUI();
+}
+
+function wash() {
+  if (state.sleeping) { say("Мяу! Разбудил..."); return; }
+  state.clean = clamp(state.clean + 40);
+  state.mood = clamp(state.mood - 5);
+  say(rand(PHRASES.wash));
+  updateUI();
+}
+
+function pet() {
+  if (state.sleeping) { say("Zzz... мурр..."); return; }
+  state.mood = clamp(state.mood + 8);
+  say(rand(PHRASES.pet));
+  updateUI();
+}
+
+// Игровой цикл: каждые 3 секунды статы падают
+setInterval(() => {
+  state.age += 0.1;
+
+  if (state.sleeping) {
+    state.energy = clamp(state.energy + 8);
+    state.hunger = clamp(state.hunger - 3);
+    state.clean = clamp(state.clean - 1);
+    if (state.energy >= 100) {
+      state.sleeping = false;
+      say(rand(PHRASES.wake));
+    }
+  } else {
+    state.hunger = clamp(state.hunger - 4);
+    state.mood = clamp(state.mood - 3);
+    state.energy = clamp(state.energy - 2);
+    state.clean = clamp(state.clean - 2);
+
+    // Автоматические реплики
+    if (Math.random() < 0.25) {
+      if (state.hunger < 25) say(rand(PHRASES.hungry));
+      else if (state.energy < 20) say(rand(PHRASES.tired));
+      else if (state.clean < 20) say(rand(PHRASES.dirty));
+      else if (state.mood < 30) say(rand(PHRASES.sad));
+      else if (state.mood > 80 && state.hunger > 60) say(rand(PHRASES.happy));
+      else if (Math.random() < 0.4) say("Хочется движухи!");
+    }
+  }
+
+  updateUI();
+}, 3000);
+
+// Стартовая реплика
+say("Мяу! Хочется движухи!");
+updateUI();
+</script>
+</body>
+</html>
